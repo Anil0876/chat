@@ -1,0 +1,840 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>WhatsApp Chat - Rao sahab</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Font: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    /* Authentic WhatsApp Doodle Wallpaper Pattern via Inline SVG Data URI */
+    .wa-wallpaper-light {
+      background-color: #efeae2;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d6cfc2' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.55'%3E%3Cpath d='M18 22c3-4 9-4 12 0s3 9 0 12l-6 6-6-6c-3-3-3-9 0-12z'/%3E%3Ccircle cx='78' cy='25' r='7'/%3E%3Cpath d='M75 24h.01M81 24h.01M75 28c1.5 1.5 4.5 1.5 6 0'/%3E%3Crect x='20' y='72' width='16' height='12' rx='3'/%3E%3Cpath d='M24 84l-3 4v-4'/%3E%3Cpath d='M85 75l4-4 6 6-4 4c-3 3-8 1-10-2s-1-7 2-10l2 2'/%3E%3Cpolygon points='52,48 55,54 62,55 57,60 58,67 52,63 46,67 47,60 42,55 49,54'/%3E%3Cpath d='M98 46a7 7 0 1 0 6 10 5.5 5.5 0 0 1-6-10z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    .wa-wallpaper-dark {
+      background-color: #0b141a;
+      background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%231e2c34' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round' opacity='0.65'%3E%3Cpath d='M18 22c3-4 9-4 12 0s3 9 0 12l-6 6-6-6c-3-3-3-9 0-12z'/%3E%3Ccircle cx='78' cy='25' r='7'/%3E%3Cpath d='M75 24h.01M81 24h.01M75 28c1.5 1.5 4.5 1.5 6 0'/%3E%3Crect x='20' y='72' width='16' height='12' rx='3'/%3E%3Cpath d='M24 84l-3 4v-4'/%3E%3Cpath d='M85 75l4-4 6 6-4 4c-3 3-8 1-10-2s-1-7 2-10l2 2'/%3E%3Cpolygon points='52,48 55,54 62,55 57,60 58,67 52,63 46,67 47,60 42,55 49,54'/%3E%3Cpath d='M98 46a7 7 0 1 0 6 10 5.5 5.5 0 0 1-6-10z'/%3E%3C/g%3E%3C/svg%3E");
+    }
+
+    /* Custom subtle scrollbar inside chat area */
+    .chat-scroll::-webkit-scrollbar {
+      width: 5px;
+    }
+    .chat-scroll::-webkit-scrollbar-track {
+      background: transparent;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb {
+      background: rgba(134, 150, 160, 0.35);
+      border-radius: 9999px;
+    }
+    .chat-scroll::-webkit-scrollbar-thumb:hover {
+      background: rgba(134, 150, 160, 0.55);
+    }
+
+    /* Message tails for first consecutive message */
+    .tail-in-light::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #ffffff;
+      border-left: 9px solid transparent;
+    }
+    .tail-in-dark::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #202c33;
+      border-left: 9px solid transparent;
+    }
+    .tail-out-light::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #d9fdd3;
+      border-right: 9px solid transparent;
+    }
+    .tail-out-dark::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      right: -8px;
+      width: 0;
+      height: 0;
+      border-top: 10px solid #005c4b;
+      border-right: 9px solid transparent;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-slate-900 text-slate-100 flex flex-col items-center justify-center p-2 sm:p-4 selection:bg-emerald-500 selection:text-white">
+
+  <!-- External Control Bar (Outside Phone Frame) -->
+  <div id="external-controls" class="w-full max-w-[430px] mb-3 bg-slate-800/90 backdrop-blur-md border border-slate-700/80 rounded-2xl p-2.5 shadow-xl flex flex-wrap items-center justify-between gap-2">
+    <!-- Search Input with Match Navigation -->
+    <div class="relative flex-1 min-w-[180px] flex items-center">
+      <svg class="w-4 h-4 text-slate-400 absolute left-3 pointer-events-none" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+        <circle cx="11" cy="11" r="8"></circle>
+        <path d="m21 21-4.3-4.3"></path>
+      </svg>
+      <input
+        id="search-input"
+        type="text"
+        placeholder="Search messages..."
+        class="w-full bg-slate-900/90 text-slate-100 placeholder-slate-400 text-xs sm:text-sm rounded-xl pl-9 pr-20 py-2 border border-slate-700 focus:outline-none focus:border-emerald-500 transition"
+      />
+      <div id="search-nav" class="hidden absolute right-1.5 flex items-center gap-0.5 bg-slate-800 px-1.5 py-0.5 rounded-lg border border-slate-700">
+        <span id="search-count" class="text-[11px] font-medium text-emerald-400 mr-1">0/0</span>
+        <button id="prev-match" title="Previous match" class="p-0.5 hover:bg-slate-700 rounded text-slate-300">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg>
+        </button>
+        <button id="next-match" title="Next match" class="p-0.5 hover:bg-slate-700 rounded text-slate-300">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></svg>
+        </button>
+        <button id="clear-search" title="Clear search" class="p-0.5 hover:bg-slate-700 rounded text-slate-400 ml-0.5">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Right Controls: Theme Toggle & Full-Width Toggle -->
+    <div class="flex items-center gap-1.5">
+      <button
+        id="theme-toggle"
+        type="button"
+        class="flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-medium bg-slate-700/80 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition cursor-pointer"
+        title="Toggle WhatsApp Light/Dark Theme"
+      >
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Dark</span>
+      </button>
+      <button
+        id="width-toggle"
+        type="button"
+        class="hidden sm:flex items-center gap-1 px-2.5 py-2 rounded-xl text-xs font-medium bg-slate-700/80 hover:bg-slate-700 text-slate-100 border border-slate-600/60 transition cursor-pointer"
+        title="Toggle Mobile Frame / Wide View"
+      >
+        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+          <path d="M8 3H5a2 2 0 0 0-2 2v3m18 0V5a2 2 0 0 0-2-2h-3m0 18h3a2 2 0 0 0 2-2v-3M3 16v3a2 2 0 0 0 2 2h3"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Phone Container -->
+  <div
+    id="phone-frame"
+    class="w-full max-w-[430px] h-[86vh] min-h-[600px] max-h-[860px] rounded-[34px] border-[6px] border-slate-800 shadow-[0_25px_70px_-15px_rgba(0,0,0,0.85)] overflow-hidden flex flex-col relative transition-all duration-300 bg-[#efeae2]"
+  >
+    <!-- Android / iOS Subtle Status Bar -->
+    <div id="status-bar" class="px-5 pt-2 pb-1 flex items-center justify-between text-[11px] font-semibold select-none transition-colors bg-[#008069] text-white">
+      <span>11:26</span>
+      <div class="w-16 h-3.5 bg-black/30 rounded-full mx-auto"></div>
+      <div class="flex items-center gap-1.5">
+        <!-- Signal -->
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M2 20h20V4L2 20z"/></svg>
+        <!-- WiFi -->
+        <svg class="w-3.5 h-3.5" fill="currentColor" viewBox="0 0 24 24"><path d="M12 18c1.1 0 2 .9 2 2s-.9 2-2 2-2-.9-2-2 .9-2 2-2zm-4.9-2.3l1.4 1.4C9.4 16.4 10.6 16 12 16s2.6.4 3.5 1.1l1.4-1.4C15.6 14.6 13.9 14 12 14s-3.6.6-4.9 1.7zm-2.8-2.8l1.4 1.4C7.3 13 9.5 12 12 12s4.7 1 6.3 2.3l1.4-1.4C17.7 11.1 15 10 12 10s-5.7 1.1-7.7 2.9z"/></svg>
+        <!-- Battery -->
+        <div class="w-5 h-2.5 border border-current rounded-[3px] p-[1px] flex items-center">
+          <div class="w-3.5 h-full bg-current rounded-[1px]"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- WhatsApp Top Header -->
+    <header id="wa-header" class="px-2.5 py-2 flex items-center justify-between shadow-sm z-10 transition-colors bg-[#008069] text-white">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <!-- Back Arrow -->
+        <button type="button" onclick="showToast('Chat list preview')" class="p-1 rounded-full hover:bg-white/10 transition flex items-center">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2.3" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7" />
+          </svg>
+        </button>
+
+        <!-- Avatar -->
+        <div class="w-9 h-9 rounded-full bg-gradient-to-br from-emerald-200 to-teal-500 text-teal-950 font-bold text-sm flex items-center justify-center shrink-0 shadow-inner border border-white/20 select-none">
+          RS
+        </div>
+
+        <!-- Contact Name & Status -->
+        <div class="ml-1 min-w-0">
+          <h1 class="text-[15px] font-semibold leading-tight truncate">Rao sahab</h1>
+          <p id="contact-status" class="text-[11.5px] opacity-85 leading-tight truncate">last seen today at 11:25 PM</p>
+        </div>
+      </div>
+
+      <!-- Action Icons: Video Call, Voice Call, Menu -->
+      <div class="flex items-center gap-1 shrink-0">
+        <button type="button" onclick="showToast('Unblock Rao sahab to place a video call')" class="p-2 rounded-full hover:bg-white/10 transition" title="Video call">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="showToast('Unblock Rao sahab to place a voice call')" class="p-2 rounded-full hover:bg-white/10 transition" title="Voice call">
+          <svg class="w-4.5 h-4.5 w-[18px] h-[18px]" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/>
+          </svg>
+        </button>
+        <button type="button" onclick="showToast('More options: View contact, Media, Search, Wallpaper')" class="p-2 rounded-full hover:bg-white/10 transition" title="More options">
+          <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M12 8c1.1 0 2-.9 2-2s-.9-2-2-2-2 .9-2 2 .9 2 2 2zm0 2c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2zm0 6c-1.1 0-2 .9-2 2s.9 2 2 2 2-.9 2-2-.9-2-2-2z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Scrollable Chat Messages Area -->
+    <main id="chat-container" class="flex-1 overflow-y-auto px-3 py-3 space-y-1 chat-scroll wa-wallpaper-light transition-colors">
+      <!-- Date Divider Pill -->
+      <div class="flex justify-center my-2 sticky top-1 z-10">
+        <span id="date-pill" class="px-3 py-1 rounded-lg text-[11.5px] font-medium shadow-sm bg-[#ffffff]/95 text-[#54656f] backdrop-blur-xs">
+          13 December 2026
+        </span>
+      </div>
+
+      <!-- End-to-End Encryption Notice -->
+      <div class="flex justify-center mb-3">
+        <div id="e2e-pill" class="max-w-[88%] px-3 py-1.5 rounded-lg text-[11px] text-center leading-snug shadow-xs bg-[#ffeecd] text-[#54656f]">
+          🔒 Messages and calls are end-to-end encrypted. No one outside of this chat, not even WhatsApp, can read or listen to them.
+        </div>
+      </div>
+
+      <!-- Messages injected here via JS -->
+      <div id="messages-list" class="flex flex-col pb-2"></div>
+    </main>
+
+    <!-- Toast Notification inside phone -->
+    <div id="phone-toast" class="pointer-events-none opacity-0 transition-opacity duration-200 absolute bottom-16 left-1/2 -translate-x-1/2 z-30 bg-slate-900/90 text-white text-xs px-3.5 py-2 rounded-full shadow-lg whitespace-nowrap">
+      Notification
+    </div>
+
+    <!-- Bottom Blocked Input Bar (Interactive toggle to inspect) -->
+    <footer id="wa-footer" class="px-2.5 py-2 z-10 transition-colors bg-[#f0f2f5] border-t border-black/5">
+      <div id="blocked-banner" onclick="toggleBlockInspect()" class="w-full py-2.5 px-4 rounded-xl text-center text-[12.5px] font-medium cursor-pointer transition bg-white text-[#54656f] shadow-xs hover:opacity-90 select-none">
+        You blocked this contact. <span class="text-[#008069] font-semibold">Tap to unblock.</span>
+      </div>
+
+      <!-- Unblocked Interactive Input Bar (Shown when user taps to inspect) -->
+      <div id="active-input-bar" class="hidden flex items-center gap-2">
+        <div id="input-box-wrapper" class="flex-1 flex items-center gap-2 px-3 py-2 rounded-full bg-white text-slate-800 shadow-xs">
+          <span class="text-lg leading-none opacity-60">😊</span>
+          <input
+            id="demo-msg-input"
+            type="text"
+            placeholder="Message"
+            class="flex-1 bg-transparent text-sm focus:outline-none"
+          />
+          <button type="button" onclick="reblockContact()" class="text-[11px] font-semibold text-rose-500 hover:underline shrink-0">
+            Re-block
+          </button>
+        </div>
+        <button
+          id="send-demo-btn"
+          type="button"
+          class="w-10 h-10 rounded-full bg-[#00a884] text-white flex items-center justify-center shadow-md hover:bg-[#008f6f] transition shrink-0"
+          title="Send message"
+        >
+          <svg class="w-5 h-5 translate-x-0.5" fill="currentColor" viewBox="0 0 24 24">
+            <path d="M2.01 21L23 12 2.01 3 2 10l15 2-15 2z"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    // Exact chronological chat log provided by the user
+    const rawChatData = [
+      { time: "10:40 PM", sender: "Rao sahab", text: "mne kya bola", type: "text" },
+      { time: "10:40 PM", sender: "himanshu chinti", text: "Pta nhi", type: "text" },
+      { time: "10:40 PM", sender: "Rao sahab", text: "khh to rha hu", type: "text" },
+      { time: "10:40 PM", sender: "Rao sahab", text: "krlo baat", type: "text" },
+      { time: "10:40 PM", sender: "himanshu chinti", text: "Kuch dino se mujhe n", type: "text" },
+      { time: "10:40 PM", sender: "Rao sahab", text: "jaao ghumne", type: "text" },
+      { time: "10:40 PM", sender: "himanshu chinti", text: "Kuch acha nhi lgra", type: "text" },
+      { time: "10:40 PM", sender: "Rao sahab", text: "kyu", type: "text" },
+      { time: "10:40 PM", sender: "himanshu chinti", text: "Aapke sath bhi nhi", type: "text" },
+      { time: "10:40 PM", sender: "Rao sahab", text: "mtlb", type: "text" },
+      { time: "10:41 PM", sender: "himanshu chinti", text: "Mtlb pta nhi", type: "text" },
+      { time: "10:41 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "10:42 PM", sender: "Rao sahab", text: "sorha hu", type: "text" },
+      { time: "10:42 PM", sender: "Rao sahab", text: "nhi pta to", type: "text" },
+      { time: "10:42 PM", sender: "Rao sahab", text: "pta kro", type: "text" },
+      { time: "10:42 PM", sender: "Rao sahab", text: "bye", type: "text" },
+      { time: "10:44 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "10:44 PM", sender: "himanshu chinti", text: "Kbhi smjhoge mujhe", type: "text" },
+      { time: "10:44 PM", sender: "himanshu chinti", text: "Abhi to mera Jana bhi pkka nhi h to hum abhi ku ldre h", type: "text" },
+      { time: "10:45 PM", sender: "Rao sahab", text: "hnn mai nhi samjhta kbhi", type: "text" },
+      { time: "10:45 PM", sender: "himanshu chinti", text: "Betu", type: "text" },
+      { time: "10:45 PM", sender: "himanshu chinti", text: "Mera bacha", type: "text" },
+      { time: "10:45 PM", sender: "Rao sahab", text: "kbhi meri jgh aao", type: "text" },
+      { time: "10:45 PM", sender: "Rao sahab", text: "pta chale", type: "text" },
+      { time: "10:45 PM", sender: "Rao sahab", text: "tumhe", type: "text" },
+      { time: "10:45 PM", sender: "himanshu chinti", text: "Ku", type: "text" },
+      { time: "10:46 PM", sender: "himanshu chinti", text: "Maine aisa kya kiya h tumhare sath", type: "text" },
+      { time: "10:46 PM", sender: "Rao sahab", text: "kiya kuch nhi h", type: "text" },
+      { time: "10:46 PM", sender: "Rao sahab", text: "but tum jo khhhti rhti ho", type: "text" },
+      { time: "10:46 PM", sender: "Rao sahab", text: "ki samajhte nhi ho", type: "text" },
+      { time: "10:47 PM", sender: "Rao sahab", text: "uspe khhra hu", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "Hm", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "Acha", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "Sorry", type: "text" },
+      { time: "10:47 PM", sender: "Rao sahab", text: "its ok", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "Betu", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "I know", type: "text" },
+      { time: "10:47 PM", sender: "himanshu chinti", text: "Aap mere sath khush nhi ho", type: "text" },
+      { time: "10:48 PM", sender: "himanshu chinti", text: "Or aap mere sath rhna bhi nhi cahate", type: "text" },
+      { time: "10:48 PM", sender: "Rao sahab", text: "ab ye sab kon faila rha h", type: "text" },
+      { time: "10:48 PM", sender: "himanshu chinti", text: "Bs pta h", type: "text" },
+      { time: "10:49 PM", sender: "Rao sahab", text: "ghanta pta h phir", type: "text" },
+      { time: "10:49 PM", sender: "himanshu chinti", text: "Jo bhi aapke mn m hai", type: "text" },
+      { time: "10:49 PM", sender: "Rao sahab", text: "ye baat dimag m bhi kse aayi tumhaare", type: "text" },
+      { time: "10:49 PM", sender: "himanshu chinti", text: "Bol do n Phir", type: "text" },
+      { time: "10:49 PM", sender: "himanshu chinti", text: "Mujhe sunna h", type: "text" },
+      { time: "10:49 PM", sender: "Rao sahab", text: "tumhe rhna h ya nhi saath", type: "text" },
+      { time: "10:50 PM", sender: "Rao sahab", text: "ye sab baate kyu krri ho", type: "text" },
+      { time: "10:50 PM", sender: "himanshu chinti", text: ".", type: "text" },
+      { time: "10:50 PM", sender: "himanshu chinti", text: ".", type: "text" },
+      { time: "10:50 PM", sender: "himanshu chinti", text: ".", type: "text" },
+      { time: "10:50 PM", sender: "himanshu chinti", text: "Maine jo pucha h", type: "text" },
+      { time: "10:50 PM", sender: "himanshu chinti", text: "Uska jwab do", type: "text" },
+      { time: "10:50 PM", sender: "Rao sahab", text: "mujhe khi nhi jaana", type: "text" },
+      { time: "10:51 PM", sender: "Rao sahab", text: "na jaane dena tumhe", type: "text" },
+      { time: "10:51 PM", sender: "Rao sahab", text: "aagyi samajh", type: "text" },
+      { time: "10:51 PM", sender: "himanshu chinti", text: "Hm", type: "text" },
+      { time: "10:52 PM", sender: "Rao sahab", text: "kya hm", type: "text" },
+      { time: "10:52 PM", sender: "himanshu chinti", text: "Aapke mn m Itne dino se kya chl ra h", type: "text" },
+      { time: "10:52 PM", sender: "Rao sahab", text: "Jo bhi tumhaare mn m hai", type: "text" },
+      { time: "10:52 PM", sender: "Rao sahab", text: "bta do", type: "text" },
+      { time: "10:52 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "10:53 PM", sender: "himanshu chinti", text: "Mujhe Tum ache nhi lgre kuvh Dino se", type: "text" },
+      { time: "10:53 PM", sender: "himanshu chinti", text: "Tumhari harkate tumhari bate", type: "text" },
+      { time: "10:53 PM", sender: "himanshu chinti", text: "Tumhara behaviour", type: "text" },
+      { time: "10:53 PM", sender: "Rao sahab", text: "acha nhi lgra mtlb", type: "text" },
+      { time: "10:53 PM", sender: "himanshu chinti", text: "Mtlb", type: "text" },
+      { time: "10:54 PM", sender: "Rao sahab", text: "saaf saaf bolo", type: "text" },
+      { time: "10:54 PM", sender: "himanshu chinti", text: "Pta nhi", type: "text" },
+      { time: "10:54 PM", sender: "Rao sahab", text: "please boldo", type: "text" },
+      { time: "10:54 PM", sender: "Rao sahab", text: "jo hai", type: "text" },
+      { time: "10:54 PM", sender: "Rao sahab", text: "confusion matt rakho", type: "text" },
+      { time: "10:55 PM", sender: "himanshu chinti", text: "Bdi jldi h sunne ki", type: "text" },
+      { time: "10:55 PM", sender: "himanshu chinti", text: "Or chdne ki", type: "text" },
+      { time: "10:55 PM", sender: "himanshu chinti", text: "Dur hone ki", type: "text" },
+      { time: "10:55 PM", sender: "Rao sahab", text: "kyu ye bolne waali thi kya", type: "text" },
+      { time: "10:55 PM", sender: "Rao sahab", text: "chodne ka 😒", type: "text" },
+      { time: "10:55 PM", sender: "himanshu chinti", text: "Hm", type: "text" },
+      { time: "10:55 PM", sender: "Rao sahab", text: "dehi badha dunga rabad ki tarah", type: "text" },
+      { time: "10:55 PM", sender: "Rao sahab", text: "aagyi samajh", type: "text" },
+      { time: "10:56 PM", sender: "Rao sahab", text: "kade behamm me jeeri ho", type: "text" },
+      { time: "10:56 PM", sender: "Rao sahab", text: "dhangg me hole", type: "text" },
+      { time: "10:56 PM", sender: "Rao sahab", text: "kasar mett dungaa saaari", type: "text" },
+      { time: "10:56 PM", sender: "Rao sahab", text: "arrr nhi jaana kiti bhi", type: "text" },
+      { time: "10:56 PM", sender: "Rao sahab", text: "ghar rehh apne", type: "text" },
+      { time: "10:58 PM", sender: "Rao sahab", text: "aur agar chodna h na mujhe to ek baat yaad rakho ghar me ghuske itna pitunga", type: "text" },
+      { time: "10:58 PM", sender: "Rao sahab", text: "yaad rakhogi", type: "text" },
+      { time: "11:01 PM", sender: "Rao sahab", text: "chodna hai ?", type: "text" },
+      { time: "11:03 PM", sender: "Rao sahab", text: "sogyi kya", type: "text" },
+      { time: "11:03 PM", sender: "Rao sahab", callType: "voice", callTitle: "Voice call", callMeta: "3 sec", missed: false, type: "call" },
+      { time: "11:04 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "11:04 PM", sender: "Rao sahab", text: "busy jo", type: "text" },
+      { time: "11:04 PM", sender: "Rao sahab", text: "ho", type: "text" },
+      { time: "11:04 PM", sender: "himanshu chinti", text: "Vc krlo", type: "text" },
+      { time: "11:04 PM", sender: "Rao sahab", text: "kyu", type: "text" },
+      { time: "11:04 PM", sender: "himanshu chinti", text: "Aankh lg gi thi", type: "text" },
+      { time: "11:04 PM", sender: "Rao sahab", text: "thik h sojaao", type: "text" },
+      { time: "11:04 PM", sender: "Rao sahab", text: "m bhi sora hu", type: "text" },
+      { time: "11:05 PM", sender: "himanshu chinti", text: ".", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", text: "krlo", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", text: "to", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", callType: "video", callTitle: "Video call", callMeta: "No answer", missed: true, type: "call" },
+      { time: "11:05 PM", sender: "himanshu chinti", text: "Kro aap", type: "text" },
+      { time: "11:05 PM", sender: "himanshu chinti", text: "Mute rkhna pr", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", text: "ok", type: "text" },
+      { time: "11:05 PM", sender: "himanshu chinti", text: "Earbuds nhi h", type: "text" },
+      { time: "11:05 PM", sender: "himanshu chinti", text: "Ok krlo", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", text: "ok", type: "text" },
+      { time: "11:05 PM", sender: "Rao sahab", callType: "video", callTitle: "Video call", callMeta: "5 min", missed: false, type: "call" },
+      { time: "11:11 PM", sender: "Rao sahab", text: "??", type: "text" },
+      { time: "11:11 PM", sender: "himanshu chinti", text: "By", type: "text" },
+      { time: "11:11 PM", sender: "himanshu chinti", text: "Gn", type: "text" },
+      { time: "11:11 PM", sender: "Rao sahab", text: "kyu", type: "text" },
+      { time: "11:11 PM", sender: "Rao sahab", text: "kya dikkat h", type: "text" },
+      { time: "11:11 PM", sender: "himanshu chinti", text: "By", type: "text" },
+      { time: "11:11 PM", sender: "Rao sahab", text: "kya h", type: "text" },
+      { time: "11:12 PM", sender: "Rao sahab", text: "bologi kuch", type: "text" },
+      { time: "11:12 PM", sender: "Rao sahab", text: "khud sorhi ho", type: "text" },
+      { time: "11:12 PM", sender: "Rao sahab", text: "m kya kru", type: "text" },
+      { time: "11:12 PM", sender: "Rao sahab", callType: "voice", callTitle: "Voice call", callMeta: "No answer", missed: true, type: "call" },
+      { time: "11:13 PM", sender: "Rao sahab", callType: "voice", callTitle: "Voice call", callMeta: "No answer", missed: true, type: "call" },
+      { time: "11:14 PM", sender: "Rao sahab", text: "kha busy ho", type: "text" },
+      { time: "11:14 PM", sender: "Rao sahab", text: "btaogi", type: "text" },
+      { time: "11:14 PM", sender: "Rao sahab", callType: "voice", callTitle: "Voice call", callMeta: "22 sec", missed: false, type: "call" },
+      { time: "11:15 PM", sender: "Rao sahab", text: "bolo", type: "text" },
+      { time: "11:15 PM", sender: "himanshu chinti", text: "Sori hu", type: "text" },
+      { time: "11:15 PM", sender: "himanshu chinti", text: "By", type: "text" },
+      { time: "11:15 PM", sender: "Rao sahab", text: "kyu", type: "text" },
+      { time: "11:15 PM", sender: "himanshu chinti", text: "Aise hi", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "love you wgera", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "kuch nho", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "nhi", type: "text" },
+      { time: "11:16 PM", sender: "himanshu chinti", text: "Nhi bolna", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "suno", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "jyada hora h", type: "text" },
+      { time: "11:16 PM", sender: "Rao sahab", text: "mere phle hee sar dard hai shadi me thandd lgg gyi", type: "text" },
+      { time: "11:17 PM", sender: "Rao sahab", text: "upr se tum pta nhi kyu gussa ho", type: "text" },
+      { time: "11:17 PM", sender: "Rao sahab", text: "btaogi", type: "text" },
+      { time: "11:17 PM", sender: "Rao sahab", callType: "voice", callTitle: "Voice call", callMeta: "1 min", missed: false, type: "call" },
+      { time: "11:18 PM", sender: "himanshu chinti", text: "Tum bolo", type: "text" },
+      { time: "11:18 PM", sender: "himanshu chinti", text: "M dun ri hu", type: "text" },
+      { time: "11:18 PM", sender: "himanshu chinti", text: "Sun", type: "text" },
+      { time: "11:19 PM", sender: "Rao sahab", text: "kyu gussa hui", type: "text" },
+      { time: "11:19 PM", sender: "Rao sahab", text: "ase mai nhi sora", type: "text" },
+      { time: "11:19 PM", sender: "himanshu chinti", text: "Mt so", type: "text" },
+      { time: "11:19 PM", sender: "Rao sahab", text: "😒", type: "text" },
+      { time: "11:19 PM", sender: "Rao sahab", text: "sachh me", type: "text" },
+      { time: "11:19 PM", sender: "himanshu chinti", text: "Hm", type: "text" },
+      { time: "11:19 PM", sender: "Rao sahab", text: "pakka", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "sochh lo", type: "text" },
+      { time: "11:20 PM", sender: "himanshu chinti", text: "So jao", type: "text" },
+      { time: "11:20 PM", sender: "himanshu chinti", text: "Kl bat krte h", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "nhi", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "abhi krni h mujhe", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "dimagg khrb mtt kro", type: "text" },
+      { time: "11:20 PM", sender: "himanshu chinti", text: "Nind aari h Bhot tej", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "to", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "mujhse gussa kyu hi", type: "text" },
+      { time: "11:20 PM", sender: "himanshu chinti", text: "BSs hu", type: "text" },
+      { time: "11:20 PM", sender: "Rao sahab", text: "meri kyu nind udaai", type: "text" },
+      { time: "11:21 PM", sender: "himanshu chinti", text: "Or shyd", type: "text" },
+      { time: "11:21 PM", sender: "himanshu chinti", text: "Mujhe bat bhi nhi krni", type: "text" },
+      { time: "11:21 PM", sender: "himanshu chinti", text: "Kbhi", type: "text" },
+      { time: "11:21 PM", sender: "Rao sahab", text: "pakka", type: "text" },
+      { time: "11:21 PM", sender: "Rao sahab", text: "nhi krni", type: "text" },
+      { time: "11:21 PM", sender: "Rao sahab", text: "sochh lo", type: "text" },
+      { time: "11:21 PM", sender: "himanshu chinti", text: "Hm", type: "text" },
+      { time: "11:21 PM", sender: "Rao sahab", text: "khao mmy ksm", type: "text" },
+      { time: "11:21 PM", sender: "himanshu chinti", text: "Nhi", type: "text" },
+      { time: "11:22 PM", sender: "Rao sahab", text: "ki nhi krni baat", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Byy gn", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "So jao", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Aram se", type: "text" },
+      { time: "11:22 PM", sender: "Rao sahab", text: "bina btaaye soyi na", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Kl krte h bat", type: "text" },
+      { time: "11:22 PM", sender: "Rao sahab", text: "to kbhi baat nhi kru", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "11:22 PM", sender: "Rao sahab", text: "mujhe nind nhi aayegi ase", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Bhot sari bat krni h", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Kl krte h plz", type: "text" },
+      { time: "11:22 PM", sender: "Rao sahab", text: "hua kya h", type: "text" },
+      { time: "11:22 PM", sender: "himanshu chinti", text: "Gussa nhi hu", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "bhaiya n bola kuch", type: "text" },
+      { time: "11:23 PM", sender: "himanshu chinti", text: "Much nhi hu", type: "text" },
+      { time: "11:23 PM", sender: "himanshu chinti", text: "BSs", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "to baat kyu nhi krni", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "tumhe mujhse", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "bolo", type: "text" },
+      { time: "11:23 PM", sender: "himanshu chinti", text: ".", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "nhi abhi btao", type: "text" },
+      { time: "11:23 PM", sender: "Rao sahab", text: "kl mai nhi krunga agar nhi btaya to", type: "text" },
+      { time: "11:23 PM", sender: "himanshu chinti", text: "M jari hu Byy", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "gyi to dekh lena", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Plz", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Bhot tej nind ri h", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Plzz", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Sch m", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Bby", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "mujhse baat kyu nhi krji", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "krni", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "tumhe", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "kbhi", type: "text" },
+      { time: "11:24 PM", sender: "himanshu chinti", text: "Mera mn bhr gya", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "ok", type: "text" },
+      { time: "11:24 PM", sender: "Rao sahab", text: "sojaao ab", type: "text" },
+      { time: "11:25 PM", sender: "Rao sahab", text: "gn", type: "text" },
+      { time: "11:25 PM", sender: "himanshu chinti", text: "You blocked this person.", type: "system" }
+    ];
+
+    let isDark = false;
+    let isWide = false;
+    let isBlocked = true;
+    let searchQuery = "";
+    let matchIndices = [];
+    let currentMatchIdx = -1;
+
+    const messagesListEl = document.getElementById("messages-list");
+    const phoneFrameEl = document.getElementById("phone-frame");
+    const externalControlsEl = document.getElementById("external-controls");
+    const statusBarEl = document.getElementById("status-bar");
+    const waHeaderEl = document.getElementById("wa-header");
+    const chatContainerEl = document.getElementById("chat-container");
+    const datePillEl = document.getElementById("date-pill");
+    const e2ePillEl = document.getElementById("e2e-pill");
+    const waFooterEl = document.getElementById("wa-footer");
+    const blockedBannerEl = document.getElementById("blocked-banner");
+    const activeInputBarEl = document.getElementById("active-input-bar");
+    const inputBoxWrapperEl = document.getElementById("input-box-wrapper");
+    const searchInputEl = document.getElementById("search-input");
+    const searchNavEl = document.getElementById("search-nav");
+    const searchCountEl = document.getElementById("search-count");
+
+    // Escape HTML to avoid XSS
+    function escapeHTML(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+    }
+
+    // Highlight matching search text
+    function highlightText(text, query, isCurrentMatch) {
+      const safeText = escapeHTML(text);
+      if (!query) return safeText;
+      const escapedQuery = query.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const regex = new RegExp(`(${escapedQuery})`, "gi");
+      const markClass = isCurrentMatch
+        ? "bg-amber-400 text-slate-950 font-semibold px-0.5 rounded-xs ring-2 ring-amber-500"
+        : "bg-yellow-300/90 text-slate-950 px-0.5 rounded-xs";
+      return safeText.replace(regex, `<mark class="${markClass}">$1</mark>`);
+    }
+
+    // Double blue check SVG for outgoing messages
+    const blueTicksSVG = `
+      <svg class="w-4 h-3.5 inline-block ml-0.5 text-[#53bdeb] shrink-0" viewBox="0 0 16 11" fill="none">
+        <path d="M11.071.653a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-2.405-2.272a.463.463 0 0 0-.336-.146.47.47 0 0 0-.343.146l-.311.31a.445.445 0 0 0-.14.337c0 .136.047.25.14.343l2.996 2.996a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273Zm3.621 0a.457.457 0 0 0-.304-.102.493.493 0 0 0-.381.178l-6.19 7.636-1.2-1.134-.615.758 1.547 1.547a.724.724 0 0 0 .501.203.697.697 0 0 0 .546-.266l6.646-8.417a.497.497 0 0 0 .108-.299.441.441 0 0 0-.19-.374l-.337-.273Z" fill="currentColor"/>
+      </svg>
+    `;
+
+    // Render all messages
+    function renderMessages() {
+      messagesListEl.innerHTML = "";
+      matchIndices = [];
+
+      const q = searchQuery.trim().toLowerCase();
+      if (q) {
+        rawChatData.forEach((msg, idx) => {
+          const content = msg.type === "call" ? `${msg.callTitle} ${msg.callMeta}` : msg.text;
+          if (content.toLowerCase().includes(q)) {
+            matchIndices.push(idx);
+          }
+        });
+      }
+
+      if (matchIndices.length > 0 && (currentMatchIdx < 0 || currentMatchIdx >= matchIndices.length)) {
+        currentMatchIdx = 0;
+      } else if (matchIndices.length === 0) {
+        currentMatchIdx = -1;
+      }
+
+      updateSearchCounterUI();
+
+      rawChatData.forEach((msg, idx) => {
+        const prev = idx > 0 ? rawChatData[idx - 1] : null;
+        const isFirstInGroup = !prev || prev.sender !== msg.sender || prev.type === "system";
+        const isOutgoing = msg.sender === "himanshu chinti";
+        const isMatched = matchIndices.includes(idx);
+        const isFocusedMatch = isMatched && matchIndices[currentMatchIdx] === idx;
+
+        // System message ("You blocked this person.")
+        if (msg.type === "system") {
+          if (!isBlocked) return; // Hide if user toggled unblock inspection
+          const sysWrapper = document.createElement("div");
+          sysWrapper.className = "flex justify-center my-2.5";
+          sysWrapper.dataset.msgIndex = idx;
+          const pillBg = isDark ? "bg-[#182229] text-[#8696a0]" : "bg-[#ffffff]/95 text-[#54656f]";
+          sysWrapper.innerHTML = `
+            <span class="px-3.5 py-1.5 rounded-lg text-[11.5px] font-medium shadow-xs ${pillBg}">
+              ${highlightText(msg.text, searchQuery.trim(), isFocusedMatch)}
+            </span>
+          `;
+          messagesListEl.appendChild(sysWrapper);
+          return;
+        }
+
+        const row = document.createElement("div");
+        row.dataset.msgIndex = idx;
+        row.className = `flex w-full ${isOutgoing ? "justify-end" : "justify-start"} ${isFirstInGroup ? "mt-2" : "mt-[2.5px]"}`;
+
+        // Call Event Card Bubble
+        if (msg.type === "call") {
+          const bubbleBg = isOutgoing
+            ? isDark ? "bg-[#005c4b] text-[#e9edef]" : "bg-[#d9fdd3] text-[#111b21]"
+            : isDark ? "bg-[#202c33] text-[#e9edef]" : "bg-[#ffffff] text-[#111b21]";
+
+          const cardInnerBg = isDark ? "bg-[#182229]/90" : "bg-[#f0f2f5]/90";
+          const iconBg = msg.missed
+            ? "bg-rose-500/15 text-rose-500"
+            : "bg-emerald-500/15 text-emerald-500";
+          const subTextColor = isDark ? "text-[#8696a0]" : "text-[#667781]";
+          const tailClass = isFirstInGroup
+            ? isOutgoing
+              ? isDark ? "tail-out-dark rounded-tr-none" : "tail-out-light rounded-tr-none"
+              : isDark ? "tail-in-dark rounded-tl-none" : "tail-in-light rounded-tl-none"
+            : "";
+
+          const callIcon =
+            msg.callType === "video"
+              ? `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>`
+              : `<svg class="w-4 h-4" fill="currentColor" viewBox="0 0 24 24"><path d="M6.62 10.79a15.05 15.05 0 006.59 6.59l2.2-2.2c.27-.27.67-.36 1.02-.24 1.12.37 2.33.57 3.57.57.55 0 1 .45 1 1V20c0 .55-.45 1-1 1-9.39 0-17-7.61-17-17 0-.55.45-1 1-1h3.5c.55 0 1 .45 1 1 0 1.25.2 2.45.57 3.57.11.35.03.74-.25 1.02l-2.2 2.2z"/></svg>`;
+
+          row.innerHTML = `
+            <div class="relative max-w-[82%] min-w-[215px] rounded-xl p-1.5 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${bubbleBg} ${tailClass}">
+              <div class="flex items-center gap-2.5 px-2.5 py-2 rounded-lg ${cardInnerBg}">
+                <div class="w-9 h-9 rounded-full flex items-center justify-center shrink-0 ${iconBg}">
+                  ${callIcon}
+                </div>
+                <div class="flex-1 min-w-0">
+                  <div class="text-[13.5px] font-medium leading-tight">
+                    ${highlightText(msg.callTitle, searchQuery.trim(), isFocusedMatch)}
+                  </div>
+                  <div class="text-[11.5px] ${msg.missed ? "text-rose-500 font-medium" : subTextColor} mt-0.5">
+                    ${highlightText(msg.callMeta, searchQuery.trim(), isFocusedMatch)}
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center justify-end gap-1 mt-1 px-1 text-[10.5px] ${subTextColor}">
+                <span>${msg.time}</span>
+                ${isOutgoing ? blueTicksSVG : ""}
+              </div>
+            </div>
+          `;
+          messagesListEl.appendChild(row);
+          return;
+        }
+
+        // Standard Text Bubble
+        const bubbleBg = isOutgoing
+          ? isDark ? "bg-[#005c4b] text-[#e9edef]" : "bg-[#d9fdd3] text-[#111b21]"
+          : isDark ? "bg-[#202c33] text-[#e9edef]" : "bg-[#ffffff] text-[#111b21]";
+
+        const timeColor = isDark ? "text-[#8696a0]" : "text-[#667781]";
+        const tailClass = isFirstInGroup
+          ? isOutgoing
+            ? isDark ? "tail-out-dark rounded-tr-none" : "tail-out-light rounded-tr-none"
+            : isDark ? "tail-in-dark rounded-tl-none" : "tail-in-light rounded-tl-none"
+          : "";
+
+        row.innerHTML = `
+          <div class="relative max-w-[80%] sm:max-w-[76%] rounded-xl px-2.5 pt-1.5 pb-1.5 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] ${bubbleBg} ${tailClass}">
+            <div class="text-[14px] leading-[19px] break-words whitespace-pre-wrap">
+              <span>${highlightText(msg.text, searchQuery.trim(), isFocusedMatch)}</span>
+              <span class="inline-flex items-center float-right ml-2.5 mt-1.5 text-[10.5px] leading-none select-none ${timeColor}">
+                <span>${msg.time}</span>
+                ${isOutgoing ? blueTicksSVG : ""}
+              </span>
+            </div>
+          </div>
+        `;
+        messagesListEl.appendChild(row);
+      });
+    }
+
+    // Apply Light or Dark WhatsApp Theme
+    function applyTheme() {
+      const themeIcon = document.getElementById("theme-icon");
+      const themeLabel = document.getElementById("theme-label");
+
+      if (isDark) {
+        themeIcon.textContent = "☀️";
+        themeLabel.textContent = "Light";
+        phoneFrameEl.classList.remove("bg-[#efeae2]");
+        phoneFrameEl.classList.add("bg-[#0b141a]");
+
+        statusBarEl.classList.remove("bg-[#008069]", "text-white");
+        statusBarEl.classList.add("bg-[#202c33]", "text-[#e9edef]");
+
+        waHeaderEl.classList.remove("bg-[#008069]", "text-white");
+        waHeaderEl.classList.add("bg-[#202c33]", "text-[#e9edef]");
+
+        chatContainerEl.classList.remove("wa-wallpaper-light");
+        chatContainerEl.classList.add("wa-wallpaper-dark");
+
+        datePillEl.className = "px-3 py-1 rounded-lg text-[11.5px] font-medium shadow-sm bg-[#182229]/95 text-[#8696a0] backdrop-blur-xs";
+        e2ePillEl.className = "max-w-[88%] px-3 py-1.5 rounded-lg text-[11px] text-center leading-snug shadow-xs bg-[#182229] text-[#ffd279]";
+
+        waFooterEl.classList.remove("bg-[#f0f2f5]", "border-black/5");
+        waFooterEl.classList.add("bg-[#202c33]", "border-white/5");
+
+        blockedBannerEl.className = "w-full py-2.5 px-4 rounded-xl text-center text-[12.5px] font-medium cursor-pointer transition bg-[#182229] text-[#8696a0] shadow-xs hover:opacity-90 select-none";
+        blockedBannerEl.innerHTML = `You blocked this contact. <span class="text-[#00a884] font-semibold">Tap to unblock.</span>`;
+
+        inputBoxWrapperEl.className = "flex-1 flex items-center gap-2 px-3 py-2 rounded-full bg-[#2a3942] text-[#e9edef] shadow-xs";
+      } else {
+        themeIcon.textContent = "🌙";
+        themeLabel.textContent = "Dark";
+        phoneFrameEl.classList.remove("bg-[#0b141a]");
+        phoneFrameEl.classList.add("bg-[#efeae2]");
+
+        statusBarEl.classList.remove("bg-[#202c33]", "text-[#e9edef]");
+        statusBarEl.classList.add("bg-[#008069]", "text-white");
+
+        waHeaderEl.classList.remove("bg-[#202c33]", "text-[#e9edef]");
+        waHeaderEl.classList.add("bg-[#008069]", "text-white");
+
+        chatContainerEl.classList.remove("wa-wallpaper-dark");
+        chatContainerEl.classList.add("wa-wallpaper-light");
+
+        datePillEl.className = "px-3 py-1 rounded-lg text-[11.5px] font-medium shadow-sm bg-[#ffffff]/95 text-[#54656f] backdrop-blur-xs";
+        e2ePillEl.className = "max-w-[88%] px-3 py-1.5 rounded-lg text-[11px] text-center leading-snug shadow-xs bg-[#ffeecd] text-[#54656f]";
+
+        waFooterEl.classList.remove("bg-[#202c33]", "border-white/5");
+        waFooterEl.classList.add("bg-[#f0f2f5]", "border-black/5");
+
+        blockedBannerEl.className = "w-full py-2.5 px-4 rounded-xl text-center text-[12.5px] font-medium cursor-pointer transition bg-white text-[#54656f] shadow-xs hover:opacity-90 select-none";
+        blockedBannerEl.innerHTML = `You blocked this contact. <span class="text-[#008069] font-semibold">Tap to unblock.</span>`;
+
+        inputBoxWrapperEl.className = "flex-1 flex items-center gap-2 px-3 py-2 rounded-full bg-white text-slate-800 shadow-xs";
+      }
+      renderMessages();
+    }
+
+    // Search counter and scroll-to-match logic
+    function updateSearchCounterUI() {
+      if (searchQuery.trim().length === 0) {
+        searchNavEl.classList.add("hidden");
+        return;
+      }
+      searchNavEl.classList.remove("hidden");
+      if (matchIndices.length === 0) {
+        searchCountEl.textContent = "0/0";
+      } else {
+        searchCountEl.textContent = `${currentMatchIdx + 1}/${matchIndices.length}`;
+      }
+    }
+
+    function scrollToCurrentMatch() {
+      if (currentMatchIdx < 0 || currentMatchIdx >= matchIndices.length) return;
+      const targetMsgIdx = matchIndices[currentMatchIdx];
+      const el = messagesListEl.querySelector(`[data-msg-index="${targetMsgIdx}"]`);
+      if (el) {
+        el.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
+    }
+
+    // Interactive block/unblock toggle
+    function toggleBlockInspect() {
+      isBlocked = false;
+      blockedBannerEl.classList.add("hidden");
+      activeInputBarEl.classList.remove("hidden");
+      renderMessages();
+      showToast("Contact unblocked (preview mode)");
+    }
+
+    function reblockContact() {
+      isBlocked = true;
+      activeInputBarEl.classList.add("hidden");
+      blockedBannerEl.classList.remove("hidden");
+      renderMessages();
+      chatContainerEl.scrollTop = chatContainerEl.scrollHeight;
+      showToast("You blocked Rao sahab");
+    }
+
+    // Send demo message when unblocked
+    function sendDemoMessage() {
+      const input = document.getElementById("demo-msg-input");
+      const val = input.value.trim();
+      if (!val) return;
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+      rawChatData.splice(rawChatData.length - 1, 0, {
+        time: timeStr,
+        sender: "himanshu chinti",
+        text: val,
+        type: "text"
+      });
+      input.value = "";
+      renderMessages();
+      chatContainerEl.scrollTop = chatContainerEl.scrollHeight;
+    }
+
+    // Subtle toast inside the mobile screen
+    let toastTimeout;
+    function showToast(msg) {
+      const toast = document.getElementById("phone-toast");
+      toast.textContent = msg;
+      toast.classList.remove("opacity-0");
+      clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toast.classList.add("opacity-0");
+      }, 2200);
+    }
+
+    // Event Listeners
+    document.getElementById("theme-toggle").addEventListener("click", () => {
+      isDark = !isDark;
+      applyTheme();
+    });
+
+    document.getElementById("width-toggle").addEventListener("click", () => {
+      isWide = !isWide;
+      if (isWide) {
+        phoneFrameEl.classList.remove("max-w-[430px]", "rounded-[34px]", "border-[6px]");
+        phoneFrameEl.classList.add("max-w-3xl", "rounded-2xl", "border-2");
+        externalControlsEl.classList.remove("max-w-[430px]");
+        externalControlsEl.classList.add("max-w-3xl");
+      } else {
+        phoneFrameEl.classList.add("max-w-[430px]", "rounded-[34px]", "border-[6px]");
+        phoneFrameEl.classList.remove("max-w-3xl", "rounded-2xl", "border-2");
+        externalControlsEl.classList.add("max-w-[430px]");
+        externalControlsEl.classList.remove("max-w-3xl");
+      }
+    });
+
+    searchInputEl.addEventListener("input", (e) => {
+      searchQuery = e.target.value;
+      currentMatchIdx = 0;
+      renderMessages();
+      scrollToCurrentMatch();
+    });
+
+    document.getElementById("next-match").addEventListener("click", () => {
+      if (matchIndices.length === 0) return;
+      currentMatchIdx = (currentMatchIdx + 1) % matchIndices.length;
+      renderMessages();
+      scrollToCurrentMatch();
+    });
+
+    document.getElementById("prev-match").addEventListener("click", () => {
+      if (matchIndices.length === 0) return;
+      currentMatchIdx = (currentMatchIdx - 1 + matchIndices.length) % matchIndices.length;
+      renderMessages();
+      scrollToCurrentMatch();
+    });
+
+    document.getElementById("clear-search").addEventListener("click", () => {
+      searchQuery = "";
+      searchInputEl.value = "";
+      currentMatchIdx = -1;
+      renderMessages();
+    });
+
+    document.getElementById("send-demo-btn").addEventListener("click", sendDemoMessage);
+    document.getElementById("demo-msg-input").addEventListener("keydown", (e) => {
+      if (e.key === "Enter") sendDemoMessage();
+    });
+
+    // Initial Render
+    renderMessages();
+  </script>
+</body>
+</html>
